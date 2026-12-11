@@ -1,0 +1,30 @@
+# ─────────────────────────────────────────────────────────────
+# docker-compose.yml
+# Lance PostgreSQL avec l'extension pgvector dans un conteneur Docker.
+# ─────────────────────────────────────────────────────────────
+
+services:
+  db:
+    # Image officielle de pgvector : PostgreSQL 17 avec pgvector déjà installé
+    image: pgvector/pgvector:pg17
+    container_name: modabot-db
+
+    environment:
+      POSTGRES_USER: moda_admin                    # nom du compte administrateur
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}      # lu depuis le fichier .env (jamais écrit ici)
+      POSTGRES_DB: moda                            # nom de la base créée au démarrage
+
+    ports:
+      # "127.0.0.1:" = la base n'est accessible QUE depuis ton PC (pas depuis le réseau Wi-Fi) 🔒
+      # 5433 = port sur ton PC, 5432 = port dans le conteneur
+      - "127.0.0.1:5433:5432"
+
+    volumes:
+      # Les données sont gardées dans un "volume" : elles survivent à l'arrêt du conteneur
+      - moda_data:/var/lib/postgresql/data
+      # Les fichiers .sql de ce dossier sont exécutés AUTOMATIQUEMENT au premier démarrage
+      - ./db:/docker-entrypoint-initdb.d
+
+# Déclaration du volume utilisé plus haut
+volumes:
+  moda_data:
